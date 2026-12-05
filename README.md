@@ -52,7 +52,19 @@ docker-compose logs -f
 
 ## Running Manually
 
-### 1. Build the Project
+### 1. Configure Environment Variables
+
+Each microservice reads its configuration from a local `.env` file (via `spring.config.import=optional:file:.env[.properties]`). Copy each `.env.example` to `.env` before running manually (or adjust values as needed):
+
+- `discovery-server/.env` (`SERVER_PORT=8761`)
+- `api-gateway/.env` (`SERVER_PORT=8080`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `auth-service/.env` (`SERVER_PORT=8081`, `MONGO_URI=mongodb://localhost:27017/auth_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `account-service/.env` (`SERVER_PORT=8082`, `MONGO_URI=mongodb://localhost:27017/account_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `transaction-service/.env` (`SERVER_PORT=8083`, `MONGO_URI=mongodb://localhost:27017/transaction_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+
+> **Note:** For Docker Compose, optional MongoDB Atlas/DocumentDB overrides can be configured in a root `.env` file using `.env.docker.example` as a template.
+
+### 2. Build the Project
 
 To compile the source code and download all dependencies, run:
 
@@ -66,7 +78,7 @@ To compile the source code and download all dependencies, run:
 ./mvnw clean package -DskipTests
 ```
 
-### 2. Start the Microservices
+### 3. Start the Microservices
 
 You can start the entire ecosystem sequentially using the provided automated scripts:
 
@@ -102,11 +114,29 @@ Each microservice generates its own OpenAPI documentation:
 
 Requests should primarily be routed through the API Gateway (`http://localhost:8080`), which maps paths as follows:
 
-- `/api/auth/**` -> Auth Service
-- `/api/accounts/**` -> Account Service
-- `/api/transactions/**` -> Transaction Service
+- `/api/auth/**` -> Auth Service (Public)
+- `/api/accounts/**` -> Account Service (Requires `Authorization: Bearer <token>`)
+- `/api/transactions/**` -> Transaction Service (Requires `Authorization: Bearer <token>`)
+
+### Authentication & Default Users
+
+On startup, the Auth Service seeds default users in `auth_db` (when the `users` collection is empty):
+
+- `admin` / `admin123` (`ROLE_ADMIN`)
+- `manager` / `manager123` (`ROLE_MANAGER`)
+- `user` / `user123` (`ROLE_USER`)
+
+Calling `POST /api/auth/login` with a new username automatically registers the user with `ROLE_USER` and returns a JWT token.
 
 ### Example Payloads
+
+**Login / Register (Auth Service):**
+```json
+{
+  "username": "user",
+  "password": "user123"
+}
+```
 
 **Create Account (Account Service):**
 ```json
