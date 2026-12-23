@@ -37,12 +37,12 @@ public class AccountController {
 
     @GetMapping("/{id}/balance")
     public java.math.BigDecimal getBalance(@PathVariable String id) {
-        return accountService.getAccount(id).getBalance();
+        return accountService.getBalance(id);
     }
 
     @GetMapping("/{id}/currency")
     public String getCurrency(@PathVariable String id) {
-        return accountService.getAccount(id).getCurrency();
+        return accountService.getCurrency(id);
     }
     
     @PutMapping("/{id}/update-balance")
