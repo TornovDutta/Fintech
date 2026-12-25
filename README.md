@@ -16,6 +16,7 @@ A RESTful financial technology platform built on a **Microservices Architecture*
 8. [Setup and Execution](#setup-and-execution)
 9. [API Reference and Endpoints](#api-reference-and-endpoints)
 10. [Project Structure](#project-structure)
+11. [Future Scope](#future-scope)
 
 ---
 
@@ -269,3 +270,15 @@ fintech-microservices/
 ├── start_all.bat          # Windows Batch startup script
 └── pom.xml                # Parent Maven multi-module POM
 ```
+
+---
+
+## Future Scope
+
+- **Distributed Saga Pattern:** Introduce event-driven Saga orchestration or choreography (via Kafka or RabbitMQ) with compensating transactions to handle partial failures across `transaction-service` and `account-service`.
+- **Transfer Idempotency:** Support client-supplied idempotency keys on `POST /api/transactions/transfer` to guarantee safe retries without duplicate debits.
+- **Fault Tolerance and Circuit Breaking:** Add Resilience4j circuit breakers, retries, and rate limiters on OpenFeign clients and API Gateway routes.
+- **Enhanced Security and Token Lifecycle:** Externalize JWT secrets into environment variables, add refresh/revocation token flows, and enforce role-based authorization on downstream endpoints.
+- **Multi-Currency Support:** Integrate an exchange-rate provider to enable cross-currency fund transfers.
+- **Observability and Distributed Tracing:** Add Spring Boot Actuator, Prometheus/Grafana metrics, and OpenTelemetry/Zipkin tracing across all services.
+- **Automated Testing and CI/CD:** Implement integration tests using Testcontainers (MongoDB) and automated build/test pipelines.
