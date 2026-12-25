@@ -134,8 +134,24 @@ Docker Compose builds all 5 microservices and starts them alongside a containeri
 
 ### Option 2: Run Manually (Local Development)
 
+<<<<<<< HEAD
 #### Step 1: Configure Environment Variables (`.env`)
 Each microservice imports its local `.env` file (`spring.config.import=optional:file:.env[.properties]`). Ensure each service directory has a `.env` file (copied from its `.env.example`):
+=======
+### 1. Configure Environment Variables
+
+Each microservice reads its configuration from a local `.env` file (via `spring.config.import=optional:file:.env[.properties]`). Copy each `.env.example` to `.env` before running manually (or adjust values as needed):
+
+- `discovery-server/.env` (`SERVER_PORT=8761`)
+- `api-gateway/.env` (`SERVER_PORT=8080`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `auth-service/.env` (`SERVER_PORT=8081`, `MONGO_URI=mongodb://localhost:27017/auth_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `account-service/.env` (`SERVER_PORT=8082`, `MONGO_URI=mongodb://localhost:27017/account_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+- `transaction-service/.env` (`SERVER_PORT=8083`, `MONGO_URI=mongodb://localhost:27017/transaction_db`, `EUREKA_SERVER_URL=http://localhost:8761/eureka/`)
+
+> **Note:** For Docker Compose, optional MongoDB Atlas/DocumentDB overrides can be configured in a root `.env` file using `.env.docker.example` as a template.
+
+### 2. Build the Project
+>>>>>>> ab8deac77a403ee825ec066a03b36514f77afc8f
 
 - `discovery-server/.env`
   ```properties
@@ -178,6 +194,7 @@ Each microservice imports its local `.env` file (`spring.config.import=optional:
 #### Step 3: Start All Microservices
 Ensure MongoDB is running on `localhost:27017`, then run the startup script (starts Discovery Server first, waits 15 seconds, then launches the remaining services):
 
+<<<<<<< HEAD
 - **PowerShell:**
   ```powershell
   .\start_all.ps1
@@ -186,6 +203,9 @@ Ensure MongoDB is running on `localhost:27017`, then run the startup script (sta
   ```cmd
   start_all.bat
   ```
+=======
+### 3. Start the Microservices
+>>>>>>> ab8deac77a403ee825ec066a03b36514f77afc8f
 
 *(Alternatively, run `..\mvnw.cmd spring-boot:run` inside each service directory, starting `discovery-server` first.)*
 
@@ -212,11 +232,46 @@ On startup, `auth-service` seeds default users in `auth_db` when the `users` col
 - `manager` / `manager123` (`ROLE_MANAGER`)
 - `user` / `user123` (`ROLE_USER`)
 
+<<<<<<< HEAD
+=======
+- **API Gateway Access:** `http://localhost:8080`
+- **Eureka Service Dashboard:** `http://localhost:8761`
+
+### Swagger UI Endpoints
+
+Each microservice generates its own OpenAPI documentation:
+
+- **API Gateway:** `http://localhost:8080/swagger-ui.html`
+- **Auth Service:** `http://localhost:8081/swagger-ui/index.html`
+- **Account Service:** `http://localhost:8082/swagger-ui/index.html`
+- **Transaction Service:** `http://localhost:8083/swagger-ui/index.html`
+
+## Core API Routes
+
+Requests should primarily be routed through the API Gateway (`http://localhost:8080`), which maps paths as follows:
+
+- `/api/auth/**` -> Auth Service (Public)
+- `/api/accounts/**` -> Account Service (Requires `Authorization: Bearer <token>`)
+- `/api/transactions/**` -> Transaction Service (Requires `Authorization: Bearer <token>`)
+
+### Authentication & Default Users
+
+On startup, the Auth Service seeds default users in `auth_db` (when the `users` collection is empty):
+
+- `admin` / `admin123` (`ROLE_ADMIN`)
+- `manager` / `manager123` (`ROLE_MANAGER`)
+- `user` / `user123` (`ROLE_USER`)
+
+>>>>>>> ab8deac77a403ee825ec066a03b36514f77afc8f
 Calling `POST /api/auth/login` with a new username automatically registers the user with `ROLE_USER` and returns a JWT token.
 
 ### Example Payloads
 
+<<<<<<< HEAD
 **1. Login / Register (`POST http://localhost:8080/api/auth/login`)**
+=======
+**Login / Register (Auth Service):**
+>>>>>>> ab8deac77a403ee825ec066a03b36514f77afc8f
 ```json
 {
   "username": "user",
@@ -224,7 +279,11 @@ Calling `POST /api/auth/login` with a new username automatically registers the u
 }
 ```
 
+<<<<<<< HEAD
 **2. Create Account (`POST http://localhost:8080/api/accounts`)**
+=======
+**Create Account (Account Service):**
+>>>>>>> ab8deac77a403ee825ec066a03b36514f77afc8f
 ```json
 {
   "customerName": "John Doe",
